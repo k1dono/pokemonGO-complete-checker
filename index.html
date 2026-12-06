@@ -83,8 +83,7 @@
     color: #93c5fd;
   }
 
-  .filter-panel,
-  .bulk-cat-panel {
+  .filter-panel {
     display: none;
     padding: 8px;
     gap: 6px;
@@ -92,8 +91,7 @@
     background: #0f131b;
     border-bottom: 1px solid var(--border-soft);
   }
-  .filter-panel.open,
-  .bulk-cat-panel.open { display: flex; }
+  .filter-panel.open { display: flex; }
   .filter-select {
     height: 30px;
     padding: 0 8px;
@@ -102,37 +100,6 @@
     background: var(--card-2);
     color: var(--text);
     font-size: 12px;
-  }
-
-  .bulk-cat-item {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 4px 6px;
-  }
-  .bulk-cat-label {
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--text);
-    margin-right: 2px;
-  }
-  .bulk-mini-btn {
-    height: 24px;
-    padding: 0 6px;
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    background: var(--card-2);
-    color: var(--text);
-    font-size: 10.5px;
-    font-weight: 600;
-    cursor: pointer;
-  }
-  .bulk-mini-btn.on {
-    border-color: var(--accent);
-    color: #93c5fd;
   }
 
   .summary-grid {
@@ -329,7 +296,6 @@
   <div class="toolbar">
     <input type="text" id="searchInput" class="search-input" placeholder="名前・No検索">
     <button type="button" id="filterToggleBtn" class="btn">フィルタ</button>
-    <button type="button" id="bulkCatToggleBtn" class="btn">項目一括</button>
     <button type="button" id="editModeBtn" class="btn">編集</button>
     <button type="button" id="fillAllBtn" class="btn">全所有</button>
     <button type="button" id="menuBtn" class="btn">データ</button>
@@ -370,8 +336,6 @@
     </select>
     <button type="button" id="resetFilterBtn" class="btn">解除</button>
   </div>
-
-  <div id="bulkCatPanel" class="bulk-cat-panel"></div>
 
   <div class="summary-grid">
     <div class="summary-header">通常</div>
@@ -789,8 +753,8 @@ const EXTRA_FORMS = [
   { key: "586-summer", dexId: 586, spriteId: 586,   shinyOk: true,  no: "586", name: "メブキジカ（なつのすがた）",gen:"unova",  shadow: false, lucky: true },
   { key: "586-autumn", dexId: 586, spriteId: 586,   shinyOk: true,  no: "586", name: "メブキジカ（あきのすがた）",gen:"unova",  shadow: false, lucky: true },
   { key: "586-winter", dexId: 586, spriteId: 586,   shinyOk: true,  no: "586", name: "メブキジカ（ふゆのすがた）",gen:"unova",  shadow: false, lucky: true },
-  { key: "592-female", dexId: 592, spriteId: 592,   shinyOk: true,  no: "592", name: "プルリル（メス）",         gen: "unova",  shadow: false, lucky: true },
-  { key: "593-female", dexId: 593, spriteId: 593,   shinyOk: true,  no: "593", name: "ブルンゲル（メス）",       gen: "unova",  shadow: false, lucky: true },
+  { key: "592-female", dexId: 592, spriteId: 592,   femaleSprite: true, shinyOk: true, no: "592", name: "プルリル（メス）",   gen: "unova", shadow: false, lucky: true },
+  { key: "593-female", dexId: 593, spriteId: 593,   femaleSprite: true, shinyOk: true, no: "593", name: "ブルンゲル（メス）", gen: "unova", shadow: false, lucky: true },
   { key: "618-galar",  dexId: 618, spriteId: 10180, shinyOk: true,  no: "618", name: "マッギョ（ガラル）",       gen: "galar",  shadow: false, lucky: true },
   { key: "628-hisui",  dexId: 628, spriteId: 10240, shinyOk: true,  no: "628", name: "ウォーグル（ヒスイ）",     gen: "hisui",  shadow: false, lucky: true },
   { key: "641-therian",dexId: 641, spriteId: 10019, shinyOk: true,  no: "641", name: "トルネロス（れいじゅう）", gen: "unova",  shadow: false, lucky: true },
@@ -867,6 +831,7 @@ RELEASED_POKEMON.forEach(([id, displayName, gen, customSpriteId]) => {
     baseSpriteId: id,
     spriteId: baseSpriteId,
     customSpritePath: null,
+    femaleSprite: false,
     megaSpriteId,
     no: String(id).padStart(3, "0"),
     name: displayName,
@@ -892,6 +857,7 @@ RELEASED_POKEMON.forEach(([id, displayName, gen, customSpriteId]) => {
       baseSpriteId: f.dexId,
       spriteId: f.spriteId,
       customSpritePath: f.customSpritePath || null,
+      femaleSprite: Boolean(f.femaleSprite),
       megaSpriteId: null,
       no: f.no,
       name: f.name,
@@ -949,6 +915,12 @@ function getSpriteUrl(pokemon, catKey) {
   const base = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon";
   if (catKey === "mega" && pokemon.megaSpriteId) {
     return `${base}/${pokemon.megaSpriteId}.png`;
+  }
+  if (pokemon.femaleSprite) {
+    if (catKey === "shiny") {
+      return `${base}/shiny/female/${pokemon.spriteId}.png`;
+    }
+    return `${base}/female/${pokemon.spriteId}.png`;
   }
   if (pokemon.customSpritePath) {
     if (catKey === "shiny") {
@@ -1081,49 +1053,6 @@ function renderList() {
   }
 }
 
-function initBulkCatPanel() {
-  const panel = document.getElementById("bulkCatPanel");
-  panel.innerHTML = CATEGORIES.map(cat => `
-    <div class="bulk-cat-item">
-      <span class="bulk-cat-label">${cat.label}</span>
-      <button type="button" class="bulk-mini-btn on" data-cat="${cat.key}" data-val="1">全所有</button>
-      <button type="button" class="bulk-mini-btn" data-cat="${cat.key}" data-val="0">未所持</button>
-    </div>
-  `).join("");
-
-  panel.addEventListener("click", (e) => {
-    const btn = e.target.closest(".bulk-mini-btn");
-    if (!btn) return;
-    const catKey = btn.dataset.cat;
-    const catObj = CATEGORIES.find(c => c.key === catKey);
-    const setVal = btn.dataset.val === "1";
-    const targets = currentFiltered.length > 0 ? currentFiltered : MASTER;
-    const labelText = setVal ? "全所有" : "未所持";
-
-    if (!confirm(`表示中の${targets.length}件の「${catObj.label}」をすべて「${labelText}」にしますか？`)) {
-      return;
-    }
-
-    for (const p of targets) {
-      if (!p.available[catKey]) continue;
-      if (!ownedData[p.key] || typeof ownedData[p.key] !== "object") {
-        ownedData[p.key] = {};
-      }
-      ownedData[p.key][catKey] = setVal;
-    }
-    saveData();
-    renderSummary();
-    renderList();
-  });
-}
-
-const bulkCatToggleBtn = document.getElementById("bulkCatToggleBtn");
-const bulkCatPanel = document.getElementById("bulkCatPanel");
-bulkCatToggleBtn.addEventListener("click", () => {
-  bulkCatPanel.classList.toggle("open");
-  bulkCatToggleBtn.classList.toggle("active-filter", bulkCatPanel.classList.contains("open"));
-});
-
 document.getElementById("fillAllBtn").addEventListener("click", () => {
   const targets = currentFiltered.length > 0 ? currentFiltered : MASTER;
   if (!confirm(`表示中の${targets.length}件の利用可能な項目をすべて「所有済み」にしますか？`)) {
@@ -1244,7 +1173,6 @@ importFileInput.addEventListener("change", (e) => {
   reader.readAsText(file);
 });
 
-initBulkCatPanel();
 renderSummary();
 renderList();
 </script>
