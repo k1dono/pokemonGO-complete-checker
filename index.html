@@ -377,8 +377,8 @@ const CATEGORIES = [
   { key: "mega",     label: "メガ",     badge: "M",   badgeClass: "badge-mega" }
 ];
 
-// ポケモンGO実装済み（未実装のコライドン・ミライドン・準伝説・パラドックス等は除外）
-// 各要素 [dexId, name, gen] で番号を明示してズレを防止
+// ポケモンGO実装済みリスト [dexId, name, gen]
+// ※未実装のポケモン（アルセウス・フィオネ・マナフィ・シェイミ・コライドン・ミライドン・パラドックス等）は除外
 const RELEASED_POKEMON = [
   // カントー (1-151)
   [1,"フシギダネ","kanto"],[2,"フシギソウ","kanto"],[3,"フシギバナ","kanto"],[4,"ヒトカゲ","kanto"],[5,"リザード","kanto"],[6,"リザードン","kanto"],
@@ -452,7 +452,7 @@ const RELEASED_POKEMON = [
   [378,"レジアイス","hoenn"],[379,"レジスチル","hoenn"],[380,"ラティアス","hoenn"],[381,"ラティオス","hoenn"],[382,"カイオーガ","hoenn"],[383,"グラードン","hoenn"],
   [384,"レックウザ","hoenn"],[385,"ジラーチ","hoenn"],[386,"デオキシス（ノーマル）","hoenn"],
 
-  // シンオウ (387-493)
+  // シンオウ 実装済み (387-491)
   [387,"ナエトル","sinnoh"],[388,"ハヤシガメ","sinnoh"],[389,"ドダイトス","sinnoh"],[390,"ヒコザル","sinnoh"],[391,"モウカザル","sinnoh"],[392,"ゴウカザル","sinnoh"],
   [393,"ポッチャマ","sinnoh"],[394,"ポッタイシ","sinnoh"],[395,"エンペルト","sinnoh"],[396,"ムックル","sinnoh"],[397,"ムクバード","sinnoh"],[398,"ムクホーク","sinnoh"],
   [399,"ビッパ","sinnoh"],[400,"ビーダル","sinnoh"],[401,"コロボーシ","sinnoh"],[402,"コロトック","sinnoh"],[403,"コリンク","sinnoh"],[404,"ルクシオ","sinnoh"],
@@ -469,10 +469,9 @@ const RELEASED_POKEMON = [
   [465,"モジャンボ","sinnoh"],[466,"エレキブル","sinnoh"],[467,"ブーバーン","sinnoh"],[468,"トゲキッス","sinnoh"],[469,"メガヤンマ","sinnoh"],[470,"リーフィア","sinnoh"],
   [471,"グレイシア","sinnoh"],[472,"マンムー","sinnoh"],[473,"ポリゴンZ","sinnoh"],[474,"エルレイド","sinnoh"],[475,"ダイノパス","sinnoh"],[476,"ヨノワール","sinnoh"],
   [477,"ユキメノコ","sinnoh"],[478,"ロトム","sinnoh"],[479,"ユクシー","sinnoh"],[480,"エムリット","sinnoh"],[481,"アグノム","sinnoh"],[482,"ディアルガ","sinnoh"],
-  [483,"パルキア","sinnoh"],[484,"ヒードラン","sinnoh"],[485,"レジギガス","sinnoh"],[486,"ギラティナ（アナザー）","sinnoh"],[487,"クレセリア","sinnoh"],[488,"フィオネ","sinnoh"],
-  [489,"マナフィ","sinnoh"],[490,"ダークライ","sinnoh"],[491,"シェイミ（ランド）","sinnoh"],[492,"アルセウス","sinnoh"],
+  [483,"パルキア","sinnoh"],[484,"ヒードラン","sinnoh"],[485,"レジギガス","sinnoh"],[486,"ギラティナ（アナザー）","sinnoh"],[487,"クレセリア","sinnoh"],[490,"ダークライ","sinnoh"],
 
-  // イッシュ (494-649)
+  // イッシュ 実装済み (494-649)
   [494,"ビクティニ","unova"],[495,"ツタージャ","unova"],[496,"ジャノビー","unova"],[497,"ジャローダ","unova"],[498,"ポカブ","unova"],[499,"チャオブー","unova"],
   [500,"エンブオー","unova"],[501,"ミジュマル","unova"],[502,"フタチマル","unova"],[503,"ダイケンキ","unova"],[504,"ミネズミ","unova"],[505,"ミルホッグ","unova"],
   [506,"ヨーテリー","unova"],[507,"ハーデリア","unova"],[508,"ムーランド","unova"],[509,"チョロネコ","unova"],[510,"レパルダス","unova"],[511,"ヤナップ","unova"],
@@ -500,7 +499,7 @@ const RELEASED_POKEMON = [
   [638,"レシラム","unova"],[639,"ゼクロム","unova"],[640,"ランドロス（けしん）","unova"],[641,"キュレム","unova"],[642,"ケルディオ","unova"],[643,"メロエッタ","unova"],
   [644,"ゲノセクト","unova"],
 
-  // カロス (650-721)
+  // カロス 実装済み (650-721)
   [650,"ハリマロン","kalos"],[651,"ハリボーグ","kalos"],[652,"ブリガロン","kalos"],[653,"フォッコ","kalos"],[654,"テールナー","kalos"],[655,"マフォクシー","kalos"],
   [656,"ケロマツ","kalos"],[657,"ゲコガシラ","kalos"],[658,"ゲッコウガ","kalos"],[659,"ホルビー","kalos"],[660,"ホルード","kalos"],[661,"ヤヤコマ","kalos"],
   [662,"ヒノヤコマ","kalos"],[663,"ファイアロー","kalos"],[664,"コフキムシ","kalos"],[665,"コフーライ","kalos"],[666,"ビビヨン","kalos"],[667,"シシコ","kalos"],
@@ -514,7 +513,7 @@ const RELEASED_POKEMON = [
   [710,"バケッチャ","kalos"],[711,"パンプジン","kalos"],[712,"カチコール","kalos"],[713,"クレベース","kalos"],[714,"オンバット","kalos"],[715,"オンバーン","kalos"],
   [716,"ゼルネアス","kalos"],[717,"イベルタル","kalos"],[718,"ジガルデ","kalos"],[719,"ディアンシー","kalos"],[720,"フーパ","kalos"],[721,"ボルケニオン","kalos"],
 
-  // アローラ＆その他 (722-809) ※808メルタン・809メルメタルは「その他」
+  // アローラ＆その他 実装済み (722-809) ※808・809は「その他」
   [722,"モクロー","alola"],[723,"フクスロー","alola"],[724,"ジュナイパー","alola"],[725,"ニャビー","alola"],[726,"ニャヒート","alola"],[727,"ガオガエン","alola"],
   [728,"アシマリ","alola"],[729,"オシャマリ","alola"],[730,"アシレーヌ","alola"],[731,"ツツケラ","alola"],[732,"ケララッパ","alola"],[733,"ドデカバシ","alola"],
   [734,"ヤングース","alola"],[735,"デカグース","alola"],[736,"アゴジムシ","alola"],[737,"デンヂムシ","alola"],[738,"クワガノン","alola"],[739,"マケンカニ","alola"],
@@ -550,7 +549,7 @@ const RELEASED_POKEMON = [
   [899,"アヤシシ","hisui"],[900,"バサギリ","hisui"],[901,"ガチグマ","hisui"],[902,"イダイトウ（オス）","hisui"],[903,"オオニューラ","hisui"],[904,"ハリーマン","hisui"],
   [905,"ラブトロス（けしん）","hisui"],
 
-  // パルデア 実装済み主要ライン (906-1000)
+  // パルデア 実装済み (906-1000)
   [906,"ニャオハ","paldea"],[907,"ニャローテ","paldea"],[908,"マスカーニャ","paldea"],[909,"ホゲータ","paldea"],[910,"アチゲータ","paldea"],[911,"ラウドボーン","paldea"],
   [912,"クワッス","paldea"],[913,"ウェルカモ","paldea"],[914,"ウェーニバル","paldea"],[915,"グルトン","paldea"],[916,"パフュートン","paldea"],[917,"タマンチュラ","paldea"],
   [918,"ワナイダー","paldea"],[919,"マメバッタ","paldea"],[920,"エクスレッグ","paldea"],[921,"パモ","paldea"],[922,"パモット","paldea"],[923,"パーモット","paldea"],
@@ -633,7 +632,7 @@ const MEGA_SPRITE_MAP = {
   870: 870
 };
 
-const NO_TRADE_IDS = new Set([151, 251, 385, 386, 489, 490, 491, 492, 647, 648, 649, 719, 720, 721, 801, 802, 890, 893]);
+const NO_TRADE_IDS = new Set([151, 251, 385, 386, 490, 647, 648, 649, 719, 720, 721, 801, 802, 890, 893]);
 
 const SHADOW_IDS = new Set([
   1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,
@@ -695,11 +694,13 @@ const EXTRA_FORMS = [
   { key: "215-hisui",  dexId: 215, spriteId: 10235, no: "215", name: "ニューラ（ヒスイ）",     gen: "hisui",  shadow: false, lucky: true },
   { key: "263-galar",  dexId: 263, spriteId: 10174, no: "263", name: "ジグザグマ（ガラル）",   gen: "galar",  shadow: true,  lucky: true },
   { key: "264-galar",  dexId: 264, spriteId: 10175, no: "264", name: "マッスグマ（ガラル）",   gen: "galar",  shadow: true,  lucky: true },
+  { key: "351-sunny",  dexId: 351, spriteId: 10013, no: "351", name: "ポワルン（たいよう）",   gen: "hoenn",  shadow: false, lucky: true },
+  { key: "351-rainy",  dexId: 351, spriteId: 10014, no: "351", name: "ポワルン（あまみず）",   gen: "hoenn",  shadow: false, lucky: true },
+  { key: "351-snowy",  dexId: 351, spriteId: 10015, no: "351", name: "ポワルン（ゆきぐも）",   gen: "hoenn",  shadow: false, lucky: true },
   { key: "386-attack", dexId: 386, spriteId: 10001, no: "386", name: "デオキシス（アタック）", gen: "hoenn",  shadow: false, lucky: false },
   { key: "386-defense",dexId: 386, spriteId: 10002, no: "386", name: "デオキシス（ディフェンス）",gen:"hoenn", shadow: false, lucky: false },
   { key: "386-speed",  dexId: 386, spriteId: 10003, no: "386", name: "デオキシス（スピード）", gen: "hoenn",  shadow: false, lucky: false },
   { key: "486-origin", dexId: 486, spriteId: 10007, no: "486", name: "ギラティナ（オリジン）", gen: "sinnoh", shadow: false, lucky: true },
-  { key: "491-sky",    dexId: 491, spriteId: 10006, no: "491", name: "シェイミ（スカイ）",     gen: "sinnoh", shadow: false, lucky: false },
   { key: "555-galar",  dexId: 555, spriteId: 10177, no: "555", name: "ヒヒダルマ（ガラル）",   gen: "galar",  shadow: false, lucky: true },
   { key: "562-galar",  dexId: 562, spriteId: 10179, no: "562", name: "デスマス（ガラル）",     gen: "galar",  shadow: false, lucky: true },
   { key: "618-galar",  dexId: 618, spriteId: 10180, no: "618", name: "マッギョ（ガラル）",     gen: "galar",  shadow: false, lucky: true },
@@ -779,7 +780,7 @@ RELEASED_POKEMON.forEach(([id, displayName, gen]) => {
   });
 });
 
-const STORAGE_KEY = "pogo_comp_checker_v2";
+const STORAGE_KEY = "pogo_comp_checker_v3";
 let ownedData = loadData();
 let isEditMode = false;
 
@@ -992,7 +993,7 @@ dataModal.addEventListener("click", (e) => {
 
 document.getElementById("exportBtn").addEventListener("click", () => {
   const payload = {
-    version: 8,
+    version: 9,
     exportedAt: new Date().toISOString(),
     data: ownedData
   };
