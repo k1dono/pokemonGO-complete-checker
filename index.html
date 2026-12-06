@@ -594,9 +594,8 @@ const NO_SHINY_IDS = new Set([
   969, 978, 1012
 ]);
 
-// シャドウ・ライトを消すID（進化系統含む）
+// シャドウ・ライトを削除するID（進化系統含む）
 const SHADOW_REMOVE_IDS = new Set([
-  // 今回ご指定分（進化系統含む）
   172, // ピチュー
   173, // ピィ
   39, 40, 174, // ププリン〜プクリン
@@ -640,7 +639,7 @@ const SHADOW_REMOVE_IDS = new Set([
   312, // マイナン
   314, // イルミーゼ
   313, // バルビート
-  406, 315, 407, // スボミー〜ロズレイド〜ロズレイド
+  406, 315, 407, // スボミー〜ロズレイド
   316, 317, // ゴクリン〜マルノーム
   324, // コータス
   335, // ザングース
@@ -1182,7 +1181,7 @@ dataModal.addEventListener("click", (e) => {
 
 document.getElementById("exportBtn").addEventListener("click", () => {
   const payload = {
-    version: 23,
+    version: 24,
     exportedAt: new Date().toISOString(),
     data: ownedData
   };
