@@ -600,7 +600,7 @@ const RELEASED_POKEMON = [
   [1011,"カミッチュ","paldea"],[1012,"チャデス","paldea"],[1013,"ヤバソチャ","paldea"],[1019,"カミツオロチ","paldea"]
 ];
 
-// PokeAPIに実際に存在するメガシンカ通常スプライトIDのみ指定（存在しないものはフォールバック）
+// メガシンカ スプライトIDマップ
 const MEGA_SPRITE_MAP = {
   3:   10033,
   6:   10034,
@@ -614,7 +614,10 @@ const MEGA_SPRITE_MAP = {
   127: 10040,
   130: 10041,
   142: 10042,
+  149: 149,
   150: 10043,
+  154: 154,
+  160: 160,
   181: 10045,
   208: 10072,
   212: 10046,
@@ -646,7 +649,16 @@ const MEGA_SPRITE_MAP = {
   460: 10060,
   475: 10068,
   531: 10069,
-  719: 10075
+  678: 678,
+  687: 687,
+  719: 10075,
+  780: 780,
+  801: 801,
+  900: 900,
+  959: 959,
+  966: 966,
+  978: 978,
+  998: 998
 };
 
 const NO_TRADE_IDS = new Set([151, 251, 385, 386, 490, 491, 492, 647, 648, 649, 718, 719, 720, 721, 801, 802, 888, 889, 890, 893]);
@@ -669,10 +681,8 @@ const SHADOW_IDS = new Set([
   509,510,529,530,532,533,534,551,552,553,554,555,562,563,569,570,571,590,591,607,608,609,610,611,612,619,620,622,623,624,625,631,632,633,634,635
 ]);
 
-// PokeAPIで正常に取得でき、フォルムと一致するスプライトIDのみ設定
-// （存在しない・別ポケモンになるIDは基準図鑑IDにして、onerrorで確実に基本画像へフォールバック）
 const EXTRA_FORMS = [
-  // リージョン・別フォルム（カントー）
+  // カントー
   { key: "19-alola",   dexId: 19,  spriteId: 10091, shinyOk: true,  no: "019", name: "コラッタ（アローラ）",     gen: "alola",  shadow: true,  lucky: true },
   { key: "20-alola",   dexId: 20,  spriteId: 10092, shinyOk: true,  no: "020", name: "ラッタ（アローラ）",       gen: "alola",  shadow: true,  lucky: true },
   { key: "26-alola",   dexId: 26,  spriteId: 10100, shinyOk: true,  no: "026", name: "ライチュウ（アローラ）",   gen: "alola",  shadow: false, lucky: true },
@@ -721,14 +731,14 @@ const EXTRA_FORMS = [
   // ホウエン
   { key: "263-galar",  dexId: 263, spriteId: 10174, shinyOk: true,  no: "263", name: "ジグザグマ（ガラル）",     gen: "galar",  shadow: true,  lucky: true },
   { key: "264-galar",  dexId: 264, spriteId: 10175, shinyOk: true,  no: "264", name: "マッスグマ（ガラル）",     gen: "galar",  shadow: true,  lucky: true },
-  { key: "351-sunny",  dexId: 351, spriteId: 351,   shinyOk: true,  no: "351", name: "ポワルン（たいよう）",     gen: "hoenn",  shadow: false, lucky: true },
-  { key: "351-rainy",  dexId: 351, spriteId: 351,   shinyOk: true,  no: "351", name: "ポワルン（あまみず）",     gen: "hoenn",  shadow: false, lucky: true },
-  { key: "351-snowy",  dexId: 351, spriteId: 351,   shinyOk: true,  no: "351", name: "ポワルン（ゆきぐも）",     gen: "hoenn",  shadow: false, lucky: true },
-  { key: "386-attack", dexId: 386, spriteId: 386,   shinyOk: true,  no: "386", name: "デオキシス（アタック）",   gen: "hoenn",  shadow: false, lucky: false },
-  { key: "386-defense",dexId: 386, spriteId: 386,   shinyOk: true,  no: "386", name: "デオキシス（ディフェンス）",gen:"hoenn", shadow: false, lucky: false },
-  { key: "386-speed",  dexId: 386, spriteId: 386,   shinyOk: true,  no: "386", name: "デオキシス（スピード）",   gen: "hoenn",  shadow: false, lucky: false },
+  { key: "351-sunny",  dexId: 351, spriteId: 10013, shinyOk: true,  no: "351", name: "ポワルン（たいよう）",     gen: "hoenn",  shadow: false, lucky: true },
+  { key: "351-rainy",  dexId: 351, spriteId: 10014, shinyOk: true,  no: "351", name: "ポワルン（あまみず）",     gen: "hoenn",  shadow: false, lucky: true },
+  { key: "351-snowy",  dexId: 351, spriteId: 10015, shinyOk: true,  no: "351", name: "ポワルン（ゆきぐも）",     gen: "hoenn",  shadow: false, lucky: true },
+  { key: "386-attack", dexId: 386, spriteId: 10001, shinyOk: true,  no: "386", name: "デオキシス（アタック）",   gen: "hoenn",  shadow: false, lucky: false },
+  { key: "386-defense",dexId: 386, spriteId: 10002, shinyOk: true,  no: "386", name: "デオキシス（ディフェンス）",gen:"hoenn", shadow: false, lucky: false },
+  { key: "386-speed",  dexId: 386, spriteId: 10003, shinyOk: true,  no: "386", name: "デオキシス（スピード）",   gen: "hoenn",  shadow: false, lucky: false },
 
-  // シンオウ（ズレる10000番台は基本IDへ戻す）
+  // シンオウ
   { key: "412-sandy",  dexId: 412, spriteId: 412,   shinyOk: true,  no: "412", name: "ミノムッチ（すなちのミノ）",gen:"sinnoh", shadow: false, lucky: true },
   { key: "412-trash",  dexId: 412, spriteId: 412,   shinyOk: true,  no: "412", name: "ミノムッチ（ゴミのミノ）", gen: "sinnoh", shadow: false, lucky: true },
   { key: "413-sandy",  dexId: 413, spriteId: 413,   shinyOk: true,  no: "413", name: "ミノマダム（すなちのミノ）",gen:"sinnoh", shadow: false, lucky: true },
@@ -736,20 +746,20 @@ const EXTRA_FORMS = [
   { key: "421-overcast",dexId:421, spriteId: 421,   shinyOk: true,  no: "421", name: "チェリム（ネガフォルム）", gen: "sinnoh", shadow: false, lucky: true },
   { key: "422-east",   dexId: 422, spriteId: 422,   shinyOk: true,  no: "422", name: "カラナクシ（ひがしのうみ）",gen:"sinnoh", shadow: false, lucky: true },
   { key: "423-east",   dexId: 423, spriteId: 423,   shinyOk: true,  no: "423", name: "トリトドン（ひがしのうみ）",gen:"sinnoh", shadow: false, lucky: true },
-  { key: "479-heat",   dexId: 479, spriteId: 479,   shinyOk: true,  no: "479", name: "ヒートロトム",             gen: "sinnoh", shadow: false, lucky: true },
-  { key: "479-wash",   dexId: 479, spriteId: 479,   shinyOk: true,  no: "479", name: "ウォッシュロトム",         gen: "sinnoh", shadow: false, lucky: true },
-  { key: "479-frost",  dexId: 479, spriteId: 479,   shinyOk: true,  no: "479", name: "フロストロトム",           gen: "sinnoh", shadow: false, lucky: true },
-  { key: "479-fan",    dexId: 479, spriteId: 479,   shinyOk: true,  no: "479", name: "スピンロトム",             gen: "sinnoh", shadow: false, lucky: true },
-  { key: "479-mow",    dexId: 479, spriteId: 479,   shinyOk: true,  no: "479", name: "カットロトム",             gen: "sinnoh", shadow: false, lucky: true },
-  { key: "483-origin", dexId: 483, spriteId: 483,   shinyOk: true,  no: "483", name: "ディアルガ（オリジン）",   gen: "sinnoh", shadow: false, lucky: true },
-  { key: "484-origin", dexId: 484, spriteId: 484,   shinyOk: true,  no: "484", name: "パルキア（オリジン）",     gen: "sinnoh", shadow: false, lucky: true },
-  { key: "487-origin", dexId: 487, spriteId: 487,   shinyOk: true,  no: "487", name: "ギラティナ（オリジン）",   gen: "sinnoh", shadow: false, lucky: true },
-  { key: "492-sky",    dexId: 492, spriteId: 492,   shinyOk: true,  no: "492", name: "シェイミ（スカイ）",       gen: "sinnoh", shadow: false, lucky: false },
+  { key: "479-heat",   dexId: 479, spriteId: 10008, shinyOk: true,  no: "479", name: "ヒートロトム",             gen: "sinnoh", shadow: false, lucky: true },
+  { key: "479-wash",   dexId: 479, spriteId: 10009, shinyOk: true,  no: "479", name: "ウォッシュロトム",         gen: "sinnoh", shadow: false, lucky: true },
+  { key: "479-frost",  dexId: 479, spriteId: 10010, shinyOk: true,  no: "479", name: "フロストロトム",           gen: "sinnoh", shadow: false, lucky: true },
+  { key: "479-fan",    dexId: 479, spriteId: 10011, shinyOk: true,  no: "479", name: "スピンロトム",             gen: "sinnoh", shadow: false, lucky: true },
+  { key: "479-mow",    dexId: 479, spriteId: 10012, shinyOk: true,  no: "479", name: "カットロトム",             gen: "sinnoh", shadow: false, lucky: true },
+  { key: "483-origin", dexId: 483, spriteId: 10245, shinyOk: true,  no: "483", name: "ディアルガ（オリジン）",   gen: "sinnoh", shadow: false, lucky: true },
+  { key: "484-origin", dexId: 484, spriteId: 10246, shinyOk: true,  no: "484", name: "パルキア（オリジン）",     gen: "sinnoh", shadow: false, lucky: true },
+  { key: "487-origin", dexId: 487, spriteId: 10007, shinyOk: true,  no: "487", name: "ギラティナ（オリジン）",   gen: "sinnoh", shadow: false, lucky: true },
+  { key: "492-sky",    dexId: 492, spriteId: 10006, shinyOk: true,  no: "492", name: "シェイミ（スカイ）",       gen: "sinnoh", shadow: false, lucky: false },
 
   // イッシュ
   { key: "549-hisui",  dexId: 549, spriteId: 10237, shinyOk: true,  no: "549", name: "ドレディア（ヒスイ）",     gen: "hisui",  shadow: false, lucky: true },
-  { key: "550-blue",   dexId: 550, spriteId: 550,   shinyOk: true,  no: "550", name: "バスラオ（あおすじ）",     gen: "unova",  shadow: false, lucky: true },
-  { key: "550-white",  dexId: 550, spriteId: 550,   shinyOk: true,  no: "550", name: "バスラオ（しろすじ）",     gen: "hisui",  shadow: false, lucky: true },
+  { key: "550-blue",   dexId: 550, spriteId: 10016, shinyOk: true,  no: "550", name: "バスラオ（あおすじ）",     gen: "unova",  shadow: false, lucky: true },
+  { key: "550-white",  dexId: 550, spriteId: 10247, shinyOk: true,  no: "550", name: "バスラオ（しろすじ）",     gen: "hisui",  shadow: false, lucky: true },
   { key: "554-galar",  dexId: 554, spriteId: 10176, shinyOk: true,  no: "554", name: "ダルマッカ（ガラル）",     gen: "galar",  shadow: false, lucky: true },
   { key: "555-galar",  dexId: 555, spriteId: 10177, shinyOk: true,  no: "555", name: "ヒヒダルマ（ガラル）",     gen: "galar",  shadow: false, lucky: true },
   { key: "562-galar",  dexId: 562, spriteId: 10179, shinyOk: true,  no: "562", name: "デスマス（ガラル）",       gen: "galar",  shadow: false, lucky: true },
@@ -763,17 +773,17 @@ const EXTRA_FORMS = [
   { key: "593-female", dexId: 593, spriteId: 593,   shinyOk: true,  no: "593", name: "ブルンゲル（メス）",       gen: "unova",  shadow: false, lucky: true },
   { key: "618-galar",  dexId: 618, spriteId: 10180, shinyOk: true,  no: "618", name: "マッギョ（ガラル）",       gen: "galar",  shadow: false, lucky: true },
   { key: "628-hisui",  dexId: 628, spriteId: 10240, shinyOk: true,  no: "628", name: "ウォーグル（ヒスイ）",     gen: "hisui",  shadow: false, lucky: true },
-  { key: "641-therian",dexId: 641, spriteId: 641,   shinyOk: true,  no: "641", name: "トルネロス（れいじゅう）", gen: "unova",  shadow: false, lucky: true },
-  { key: "642-therian",dexId: 642, spriteId: 642,   shinyOk: true,  no: "642", name: "ボルトロス（れいじゅう）", gen: "unova",  shadow: false, lucky: true },
-  { key: "645-therian",dexId: 645, spriteId: 645,   shinyOk: true,  no: "645", name: "ランドロス（れいじゅう）", gen: "unova",  shadow: false, lucky: true },
-  { key: "646-white",  dexId: 646, spriteId: 646,   shinyOk: true,  no: "646", name: "ホワイトキュレム",         gen: "unova",  shadow: false, lucky: true },
-  { key: "646-black",  dexId: 646, spriteId: 646,   shinyOk: true,  no: "646", name: "ブラックキュレム",         gen: "unova",  shadow: false, lucky: true },
-  { key: "647-resolute",dexId:647, spriteId: 647,   shinyOk: true,  no: "647", name: "ケルディオ（かくごのすがた）",gen:"unova",shadow: false, lucky: false },
+  { key: "641-therian",dexId: 641, spriteId: 10019, shinyOk: true,  no: "641", name: "トルネロス（れいじゅう）", gen: "unova",  shadow: false, lucky: true },
+  { key: "642-therian",dexId: 642, spriteId: 10020, shinyOk: true,  no: "642", name: "ボルトロス（れいじゅう）", gen: "unova",  shadow: false, lucky: true },
+  { key: "645-therian",dexId: 645, spriteId: 10021, shinyOk: true,  no: "645", name: "ランドロス（れいじゅう）", gen: "unova",  shadow: false, lucky: true },
+  { key: "646-white",  dexId: 646, spriteId: 10023, shinyOk: true,  no: "646", name: "ホワイトキュレム",         gen: "unova",  shadow: false, lucky: true },
+  { key: "646-black",  dexId: 646, spriteId: 10022, shinyOk: true,  no: "646", name: "ブラックキュレム",         gen: "unova",  shadow: false, lucky: true },
+  { key: "647-resolute",dexId:647, spriteId: 10024, shinyOk: true,  no: "647", name: "ケルディオ（かくごのすがた）",gen:"unova",shadow: false, lucky: false },
 
   // カロス
   { key: "678-female", dexId: 678, spriteId: 678,   shinyOk: true,  no: "678", name: "ニャオニクス（メス）",     gen: "kalos",  shadow: false, lucky: true },
-  { key: "705-hisui",  dexId: 705, spriteId: 705,   shinyOk: true,  no: "705", name: "ヌメイル（ヒスイ）",       gen: "hisui",  shadow: false, lucky: true },
-  { key: "706-hisui",  dexId: 706, spriteId: 706,   shinyOk: true,  no: "706", name: "ヌメルゴン（ヒスイ）",     gen: "hisui",  shadow: false, lucky: true },
+  { key: "705-hisui",  dexId: 705, spriteId: 10241, shinyOk: true,  no: "705", name: "ヌメイル（ヒスイ）",       gen: "hisui",  shadow: false, lucky: true },
+  { key: "706-hisui",  dexId: 706, spriteId: 10242, shinyOk: true,  no: "706", name: "ヌメルゴン（ヒスイ）",     gen: "hisui",  shadow: false, lucky: true },
   { key: "710-small",  dexId: 710, spriteId: 710,   shinyOk: true,  no: "710", name: "バケッチャ（ちいさいサイズ）",gen:"kalos", shadow: false, lucky: true },
   { key: "710-large",  dexId: 710, spriteId: 710,   shinyOk: true,  no: "710", name: "バケッチャ（おおきいサイズ）",gen:"kalos", shadow: false, lucky: true },
   { key: "710-super",  dexId: 710, spriteId: 710,   shinyOk: true,  no: "710", name: "バケッチャ（とくだいサイズ）",gen:"kalos", shadow: false, lucky: true },
@@ -781,17 +791,17 @@ const EXTRA_FORMS = [
   { key: "711-large",  dexId: 711, spriteId: 711,   shinyOk: true,  no: "711", name: "パンプジン（おおきいサイズ）",gen:"kalos", shadow: false, lucky: true },
   { key: "711-super",  dexId: 711, spriteId: 711,   shinyOk: true,  no: "711", name: "パンプジン（とくだいサイズ）",gen:"kalos", shadow: false, lucky: true },
   { key: "713-hisui",  dexId: 713, spriteId: 10243, shinyOk: true,  no: "713", name: "クレベース（ヒスイ）",     gen: "hisui",  shadow: false, lucky: true },
-  { key: "718-10",     dexId: 718, spriteId: 718,   shinyOk: true,  no: "718", name: "ジガルデ（10%）",          gen: "kalos",  shadow: false, lucky: false },
-  { key: "718-complete",dexId:718, spriteId: 718,   shinyOk: true,  no: "718", name: "ジガルデ（パーフェクト）", gen: "kalos",  shadow: false, lucky: false },
-  { key: "720-unbound",dexId: 720, spriteId: 720,   shinyOk: true,  no: "720", name: "フーパ（ときはなたれし）", gen: "kalos",  shadow: false, lucky: false },
+  { key: "718-10",     dexId: 718, spriteId: 10118, shinyOk: true,  no: "718", name: "ジガルデ（10%）",          gen: "kalos",  shadow: false, lucky: false },
+  { key: "718-complete",dexId:718, spriteId: 10120, shinyOk: true,  no: "718", name: "ジガルデ（パーフェクト）", gen: "kalos",  shadow: false, lucky: false },
+  { key: "720-unbound",dexId: 720, spriteId: 10086, shinyOk: true,  no: "720", name: "フーパ（ときはなたれし）", gen: "kalos",  shadow: false, lucky: false },
 
   // アローラ
   { key: "724-hisui",  dexId: 724, spriteId: 10244, shinyOk: true,  no: "724", name: "ジュナイパー（ヒスイ）",   gen: "hisui",  shadow: false, lucky: true },
-  { key: "741-pompom", dexId: 741, spriteId: 741,   shinyOk: true,  no: "741", name: "オドリドリ（ぱちぱち）",   gen: "alola",  shadow: false, lucky: true },
-  { key: "741-pau",    dexId: 741, spriteId: 741,   shinyOk: true,  no: "741", name: "オドリドリ（ふらふら）",   gen: "alola",  shadow: false, lucky: true },
-  { key: "741-sensu",  dexId: 741, spriteId: 741,   shinyOk: true,  no: "741", name: "オドリドリ（まいまい）",   gen: "alola",  shadow: false, lucky: true },
-  { key: "745-midnight",dexId:745, spriteId: 745,   shinyOk: true,  no: "745", name: "ルガルガン（まよなか）",   gen: "alola",  shadow: false, lucky: true },
-  { key: "745-dusk",   dexId: 745, spriteId: 745,   shinyOk: true,  no: "745", name: "ルガルガン（たそがれ）",   gen: "alola",  shadow: false, lucky: true },
+  { key: "741-pompom", dexId: 741, spriteId: 10123, shinyOk: true,  no: "741", name: "オドリドリ（ぱちぱち）",   gen: "alola",  shadow: false, lucky: true },
+  { key: "741-pau",    dexId: 741, spriteId: 10124, shinyOk: true,  no: "741", name: "オドリドリ（ふらふら）",   gen: "alola",  shadow: false, lucky: true },
+  { key: "741-sensu",  dexId: 741, spriteId: 10125, shinyOk: true,  no: "741", name: "オドリドリ（まいまい）",   gen: "alola",  shadow: false, lucky: true },
+  { key: "745-midnight",dexId:745, spriteId: 10126, shinyOk: true,  no: "745", name: "ルガルガン（まよなか）",   gen: "alola",  shadow: false, lucky: true },
+  { key: "745-dusk",   dexId: 745, spriteId: 10152, shinyOk: true,  no: "745", name: "ルガルガン（たそがれ）",   gen: "alola",  shadow: false, lucky: true },
   { key: "774-core-red",   dexId: 774, spriteId: 774, shinyOk: true, no: "774", name: "メテノ（コア・あか）",     gen: "alola",  shadow: false, lucky: true },
   { key: "774-core-orange",dexId: 774, spriteId: 774, shinyOk: true, no: "774", name: "メテノ（コア・だいだい）", gen: "alola",  shadow: false, lucky: true },
   { key: "774-core-yellow",dexId: 774, spriteId: 774, shinyOk: true, no: "774", name: "メテノ（コア・きいろ）",   gen: "alola",  shadow: false, lucky: true },
@@ -799,17 +809,17 @@ const EXTRA_FORMS = [
   { key: "774-core-cyan",  dexId: 774, spriteId: 774, shinyOk: true, no: "774", name: "メテノ（コア・みずいろ）", gen: "alola",  shadow: false, lucky: true },
   { key: "774-core-blue",  dexId: 774, spriteId: 774, shinyOk: true, no: "774", name: "メテノ（コア・あお）",     gen: "alola",  shadow: false, lucky: true },
   { key: "774-core-violet",dexId: 774, spriteId: 774, shinyOk: true, no: "774", name: "メテノ（コア・むらさき）", gen: "alola",  shadow: false, lucky: true },
-  { key: "800-dusk",   dexId: 800, spriteId: 800,   shinyOk: true,  no: "800", name: "ネクロズマ（たそがれ）",   gen: "alola",  shadow: false, lucky: true },
-  { key: "800-dawn",   dexId: 800, spriteId: 800,   shinyOk: true,  no: "800", name: "ネクロズマ（あかつき）",   gen: "alola",  shadow: false, lucky: true },
+  { key: "800-dusk",   dexId: 800, spriteId: 10155, shinyOk: true,  no: "800", name: "ネクロズマ（たそがれ）",   gen: "alola",  shadow: false, lucky: true },
+  { key: "800-dawn",   dexId: 800, spriteId: 10156, shinyOk: true,  no: "800", name: "ネクロズマ（あかつき）",   gen: "alola",  shadow: false, lucky: true },
 
   // ガラル・ヒスイ・パルデア
-  { key: "849-low",    dexId: 849, spriteId: 849,   shinyOk: true,  no: "849", name: "ストリンダー（ロー）",     gen: "galar",  shadow: false, lucky: true },
+  { key: "849-low",    dexId: 849, spriteId: 10184, shinyOk: true,  no: "849", name: "ストリンダー（ロー）",     gen: "galar",  shadow: false, lucky: true },
   { key: "876-female", dexId: 876, spriteId: 876,   shinyOk: true,  no: "876", name: "イエッサン（メス）",       gen: "galar",  shadow: false, lucky: true },
-  { key: "877-hangry", dexId: 877, spriteId: 877,   shinyOk: true,  no: "877", name: "モルペコ（はらぺこ）",     gen: "galar",  shadow: false, lucky: true },
-  { key: "888-crowned",dexId: 888, spriteId: 888,   shinyOk: true,  no: "888", name: "ザシアン（けんのおう）",   gen: "galar",  shadow: false, lucky: false },
-  { key: "889-crowned",dexId: 889, spriteId: 889,   shinyOk: true,  no: "889", name: "ザマゼンタ（たてのおう）", gen: "galar",  shadow: false, lucky: false },
-  { key: "892-rapid",  dexId: 892, spriteId: 892,   shinyOk: true,  no: "892", name: "ウーラオス（れんげき）",   gen: "galar",  shadow: false, lucky: false },
-  { key: "905-therian",dexId: 905, spriteId: 905,   shinyOk: true,  no: "905", name: "ラブトロス（れいじゅう）", gen: "hisui",  shadow: false, lucky: true },
+  { key: "877-hangry", dexId: 877, spriteId: 10187, shinyOk: true,  no: "877", name: "モルペコ（はらぺこ）",     gen: "galar",  shadow: false, lucky: true },
+  { key: "888-crowned",dexId: 888, spriteId: 10188, shinyOk: true,  no: "888", name: "ザシアン（けんのおう）",   gen: "galar",  shadow: false, lucky: false },
+  { key: "889-crowned",dexId: 889, spriteId: 10189, shinyOk: true,  no: "889", name: "ザマゼンタ（たてのおう）", gen: "galar",  shadow: false, lucky: false },
+  { key: "892-rapid",  dexId: 892, spriteId: 10191, shinyOk: true,  no: "892", name: "ウーラオス（れんげき）",   gen: "galar",  shadow: false, lucky: false },
+  { key: "905-therian",dexId: 905, spriteId: 10248, shinyOk: true,  no: "905", name: "ラブトロス（れいじゅう）", gen: "hisui",  shadow: false, lucky: true },
   { key: "931-blue",   dexId: 931, spriteId: 931,   shinyOk: true,  no: "931", name: "イキリンコ（ブルー）",     gen: "paldea", shadow: false, lucky: true },
   { key: "931-yellow", dexId: 931, spriteId: 931,   shinyOk: true,  no: "931", name: "イキリンコ（イエロー）",   gen: "paldea", shadow: false, lucky: true },
   { key: "931-white",  dexId: 931, spriteId: 931,   shinyOk: true,  no: "931", name: "イキリンコ（ホワイト）",   gen: "paldea", shadow: false, lucky: true },
@@ -1171,7 +1181,7 @@ dataModal.addEventListener("click", (e) => {
 
 document.getElementById("exportBtn").addEventListener("click", () => {
   const payload = {
-    version: 16,
+    version: 17,
     exportedAt: new Date().toISOString(),
     data: ownedData
   };
