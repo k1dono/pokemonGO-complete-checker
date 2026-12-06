@@ -3,18 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>ポケモンGO 図鑑管理（カントー）</title>
+<title>ポケモンGO 図鑑管理（カントー・ジョウト＋リージョン）</title>
 <style>
   :root {
-    --bg: #f4f6f8;
-    --card: #ffffff;
-    --text: #1f2937;
-    --sub: #6b7280;
-    --border: #e5e7eb;
-    --accent: #2563eb;
-    --accent-light: #eff6ff;
-    --edit-bg: #fef2f2;
-    --edit-border: #ef4444;
+    --bg: #0b0d11;
+    --card: #131720;
+    --card-2: #191e2a;
+    --text: #f3f4f6;
+    --sub: #9ca3af;
+    --border: #262c3a;
+    --border-soft: #1d222d;
+    --accent: #3b82f6;
+    --accent-bg: rgba(59, 130, 246, 0.16);
+    --edit: #ef4444;
+    --edit-bg: rgba(239, 68, 68, 0.16);
   }
   * {
     box-sizing: border-box;
@@ -25,26 +27,23 @@
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Hiragino Sans", "Noto Sans JP", sans-serif;
     background: var(--bg);
     color: var(--text);
-    font-size: 13px;
+    font-size: 12px;
   }
 
-  /* 上部固定エリア */
+  /* 上部固定 */
   .sticky-header {
     position: sticky;
     top: 0;
     z-index: 100;
     background: var(--card);
     border-bottom: 1px solid var(--border);
-    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
   }
-
-  /* コントロールバー */
   .toolbar {
     display: flex;
     align-items: center;
     gap: 6px;
-    padding: 8px 10px;
-    border-bottom: 1px solid var(--border);
+    padding: 8px;
+    border-bottom: 1px solid var(--border-soft);
   }
   .search-input {
     flex: 1;
@@ -53,48 +52,48 @@
     padding: 0 10px;
     border: 1px solid var(--border);
     border-radius: 6px;
-    font-size: 13px;
     background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+  }
+  .search-input::placeholder {
+    color: #6b7280;
   }
   .search-input:focus {
     outline: none;
     border-color: var(--accent);
-    background: #fff;
   }
   .btn {
     height: 32px;
-    padding: 0 10px;
+    padding: 0 9px;
     border: 1px solid var(--border);
     border-radius: 6px;
-    background: #fff;
+    background: var(--card-2);
     color: var(--text);
     font-size: 12px;
     font-weight: 600;
     cursor: pointer;
     white-space: nowrap;
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
   }
   .btn.active-edit {
-    background: var(--edit-border);
+    background: var(--edit);
+    border-color: var(--edit);
     color: #fff;
-    border-color: var(--edit-border);
   }
   .btn.active-filter {
-    background: var(--accent-light);
-    color: var(--accent);
+    background: var(--accent-bg);
     border-color: var(--accent);
+    color: #93c5fd;
   }
 
   /* フィルタパネル */
   .filter-panel {
     display: none;
-    padding: 8px 10px;
-    background: #fafafa;
-    border-bottom: 1px solid var(--border);
+    padding: 8px;
     gap: 6px;
     flex-wrap: wrap;
+    background: #0f131b;
+    border-bottom: 1px solid var(--border-soft);
   }
   .filter-panel.open {
     display: flex;
@@ -104,23 +103,25 @@
     padding: 0 8px;
     border: 1px solid var(--border);
     border-radius: 6px;
-    background: #fff;
+    background: var(--card-2);
+    color: var(--text);
     font-size: 12px;
   }
 
-  /* サマリーバー（7カテゴリ） */
+  /* 9列サマリー */
   .summary-grid {
     display: grid;
-    grid-template-columns: repeat(7, 1fr);
+    grid-template-columns: repeat(9, 1fr);
     text-align: center;
-    background: #2d3748;
-    color: #fff;
+    background: #1b2130;
+    border-bottom: 1px solid var(--border-soft);
   }
   .summary-header {
     padding: 4px 1px;
-    font-size: 10px;
-    font-weight: 600;
-    border-right: 1px solid rgba(255,255,255,0.1);
+    font-size: 9.5px;
+    font-weight: 700;
+    color: #d1d5db;
+    border-right: 1px solid var(--border-soft);
     white-space: nowrap;
     overflow: hidden;
   }
@@ -128,70 +129,69 @@
 
   .summary-stats {
     display: grid;
-    grid-template-columns: repeat(7, 1fr);
+    grid-template-columns: repeat(9, 1fr);
     text-align: center;
-    background: #fff;
-    border-bottom: 1px solid var(--border);
+    background: var(--card);
   }
   .stat-cell {
     padding: 5px 1px;
-    border-right: 1px solid var(--border);
+    border-right: 1px solid var(--border-soft);
   }
   .stat-cell:last-child { border-right: none; }
   .stat-pct {
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 700;
     line-height: 1.2;
+    font-variant-numeric: tabular-nums;
   }
   .stat-frac {
-    font-size: 9px;
+    font-size: 8.5px;
     color: var(--sub);
     line-height: 1.2;
+    font-variant-numeric: tabular-nums;
   }
 
-  /* リスト本体 */
+  /* リスト */
   .list-container {
-    max-width: 800px;
+    max-width: 900px;
     margin: 0 auto;
-    background: #fff;
+    background: var(--card);
   }
   .poke-row {
-    border-bottom: 1px solid var(--border);
+    border-bottom: 1px solid var(--border-soft);
   }
   .poke-title {
     display: flex;
     align-items: center;
     gap: 6px;
-    padding: 4px 10px 2px;
+    padding: 3px 8px 2px;
+    background: #10141c;
     font-size: 11px;
-    color: var(--sub);
-    background: #f9fafb;
   }
   .poke-no {
+    color: var(--sub);
     font-variant-numeric: tabular-nums;
     font-weight: 600;
   }
   .poke-name {
-    font-weight: 700;
     color: var(--text);
-    font-size: 12px;
+    font-weight: 700;
   }
   .cells-grid {
     display: grid;
-    grid-template-columns: repeat(7, 1fr);
+    grid-template-columns: repeat(9, 1fr);
   }
   .status-cell {
     position: relative;
-    height: 48px;
+    height: 46px;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-right: 1px solid #f3f4f6;
+    border-right: 1px solid #161b24;
     user-select: none;
   }
-  .status-cell:last-child {
-    border-right: none;
-  }
+  .status-cell:last-child { border-right: none; }
+
   .edit-mode .status-cell.available {
     cursor: pointer;
   }
@@ -199,47 +199,46 @@
     background: var(--edit-bg);
   }
 
-  /* スプライト・バッジ表現 */
   .sprite-wrap {
     position: relative;
-    width: 38px;
-    height: 38px;
+    width: 34px;
+    height: 34px;
     display: flex;
     align-items: center;
     justify-content: center;
     transition: opacity 0.12s, filter 0.12s;
   }
   .sprite-wrap img {
-    width: 36px;
-    height: 36px;
+    width: 32px;
+    height: 32px;
     object-fit: contain;
-    image-rendering: -webkit-optimize-contrast;
   }
 
-  /* 未所持（薄く） */
+  /* 未所持：薄く */
   .unowned .sprite-wrap {
-    opacity: 0.22;
-    filter: grayscale(40%);
+    opacity: 0.18;
+    filter: grayscale(65%);
   }
-  /* 所持済み（くっきり） */
+  /* 所持済み：くっきり */
   .owned .sprite-wrap {
     opacity: 1;
     filter: none;
   }
-  /* キラ背景アクセント */
   .owned.cat-lucky {
-    background: linear-gradient(135deg, rgba(254,249,195,0.55), rgba(253,224,71,0.25));
+    background: rgba(250, 204, 21, 0.12);
   }
-  /* シャドウ背景アクセント */
   .owned.cat-shadow {
-    background: rgba(243, 232, 255, 0.45);
+    background: rgba(168, 85, 247, 0.14);
+  }
+  .owned.cat-purified {
+    background: rgba(56, 189, 248, 0.12);
   }
 
-  /* 右上ミニバッジ */
+  /* 右上ミニアイコン・バッジ */
   .mini-badge {
     position: absolute;
-    top: 1px;
-    right: 1px;
+    top: 0;
+    right: -1px;
     font-size: 8px;
     font-weight: 800;
     line-height: 1;
@@ -247,39 +246,39 @@
     border-radius: 3px;
     pointer-events: none;
   }
-  .badge-shiny { color: #d97706; }
-  .badge-lucky { color: #ca8a04; }
-  .badge-shadow { color: #7e22ce; }
-  .badge-iv100 { color: #dc2626; }
-  .badge-xxl { color: #0284c7; background: rgba(224,242,254,0.85); }
-  .badge-xxs { color: #059669; background: rgba(209,250,229,0.85); }
+  .badge-shiny { color: #fbbf24; }
+  .badge-iv100 { color: #f87171; }
+  .badge-shadow { color: #c084fc; }
+  .badge-purified { color: #7dd3fc; }
+  .badge-xxl { color: #38bdf8; background: rgba(14, 165, 233, 0.2); }
+  .badge-xxs { color: #34d399; background: rgba(16, 185, 129, 0.2); }
+  .badge-lucky { color: #facc15; background: rgba(234, 179, 8, 0.2); }
+  .badge-mega { color: #f472b6; background: rgba(236, 72, 153, 0.2); }
 
   /* モーダル */
   .modal-backdrop {
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(0,0,0,0.45);
+    background: rgba(0, 0, 0, 0.7);
     z-index: 200;
     align-items: center;
     justify-content: center;
     padding: 16px;
   }
-  .modal-backdrop.open {
-    display: flex;
-  }
+  .modal-backdrop.open { display: flex; }
   .modal-box {
-    background: #fff;
-    border-radius: 10px;
     width: 100%;
-    max-width: 400px;
+    max-width: 360px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
     padding: 16px;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
   }
   .modal-title {
-    font-size: 15px;
-    font-weight: 700;
     margin: 0 0 12px;
+    font-size: 14px;
+    font-weight: 700;
   }
   .modal-actions {
     display: flex;
@@ -287,19 +286,19 @@
     gap: 8px;
   }
   .modal-btn {
-    width: 100%;
-    height: 38px;
+    height: 36px;
     border: 1px solid var(--border);
     border-radius: 6px;
-    background: #fff;
-    font-size: 13px;
+    background: var(--card-2);
+    color: var(--text);
+    font-size: 12px;
     font-weight: 600;
     cursor: pointer;
   }
   .modal-btn.primary {
     background: var(--accent);
-    color: #fff;
     border-color: var(--accent);
+    color: #fff;
   }
   .empty-msg {
     padding: 40px 16px;
@@ -312,25 +311,40 @@
 
 <div class="sticky-header">
   <div class="toolbar">
-    <input type="text" id="searchInput" class="search-input" placeholder="ポケモン名・図鑑Noで検索">
+    <input type="text" id="searchInput" class="search-input" placeholder="ポケモン名・Noで検索">
     <button type="button" id="filterToggleBtn" class="btn">フィルタ</button>
     <button type="button" id="editModeBtn" class="btn">編集</button>
     <button type="button" id="menuBtn" class="btn">データ</button>
   </div>
 
   <div id="filterPanel" class="filter-panel">
+    <select id="genFilter" class="filter-select">
+      <option value="all">世代：すべて</option>
+      <option value="kanto">カントー</option>
+      <option value="johto">ジョウト</option>
+      <option value="hoenn">ホウエン</option>
+      <option value="sinnoh">シンオウ</option>
+      <option value="kalos">カロス</option>
+      <option value="alola">アローラ</option>
+      <option value="galar">ガラル</option>
+      <option value="hisui">ヒスイ</option>
+      <option value="paldea">パルデア</option>
+      <option value="other">その他</option>
+    </select>
     <select id="catFilter" class="filter-select">
-      <option value="all">カテゴリ：すべて</option>
+      <option value="all">項目：すべて</option>
       <option value="normal">通常</option>
       <option value="shiny">色違い</option>
-      <option value="lucky">キラ</option>
+      <option value="iv100">100%</option>
       <option value="shadow">シャドウ</option>
-      <option value="iv100">IV100</option>
+      <option value="purified">ライト</option>
       <option value="xxl">XXL</option>
       <option value="xxs">XXS</option>
+      <option value="lucky">キラ</option>
+      <option value="mega">メガ</option>
     </select>
     <select id="statusFilter" class="filter-select">
-      <option value="all">状態：すべて</option>
+      <option value="all">すべて</option>
       <option value="missing">未所持あり</option>
       <option value="owned">所持済み</option>
       <option value="complete">コンプ済み</option>
@@ -341,24 +355,25 @@
   <div class="summary-grid">
     <div class="summary-header">通常</div>
     <div class="summary-header">色違い</div>
-    <div class="summary-header">キラ</div>
+    <div class="summary-header">100%</div>
     <div class="summary-header">シャドウ</div>
-    <div class="summary-header">IV100</div>
+    <div class="summary-header">ライト</div>
     <div class="summary-header">XXL</div>
     <div class="summary-header">XXS</div>
+    <div class="summary-header">キラ</div>
+    <div class="summary-header">メガ</div>
   </div>
   <div class="summary-stats" id="summaryStats"></div>
 </div>
 
 <div class="list-container" id="listContainer"></div>
 
-<!-- JSON入出力モーダル -->
 <div class="modal-backdrop" id="dataModal">
   <div class="modal-box">
     <h3 class="modal-title">バックアップ / 復元</h3>
     <div class="modal-actions">
-      <button type="button" class="modal-btn primary" id="exportBtn">JSONエクスポート（保存）</button>
-      <button type="button" class="modal-btn" id="importTriggerBtn">JSONインポート（復元）</button>
+      <button type="button" class="modal-btn primary" id="exportBtn">JSONエクスポート</button>
+      <button type="button" class="modal-btn" id="importTriggerBtn">JSONインポート</button>
       <input type="file" id="importFileInput" accept=".json,application/json" style="display:none">
       <button type="button" class="modal-btn" id="closeModalBtn">閉じる</button>
     </div>
@@ -366,17 +381,20 @@
 </div>
 
 <script>
-// カントー151匹マスタ（No, 名前, シャドウ実装済みフラグ）
-// ※カントーは通常・色違い・キラ・IV100・XXL・XXSは全種実装済み、シャドウのみ未実装あり
-const SHADOW_IMPLEMENTED = new Set([
-  1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,
-  35,36,37,38,41,42,43,44,45,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,
-  72,73,74,75,76,77,78,79,80,81,82,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,
-  104,105,106,107,109,110,111,112,114,115,116,117,120,121,123,124,125,126,127,128,129,130,131,
-  133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150
-]);
+const CATEGORIES = [
+  { key: "normal",   label: "通常",     badge: "",     badgeClass: "" },
+  { key: "shiny",    label: "色違い",   badge: "✦",    badgeClass: "badge-shiny" },
+  { key: "iv100",    label: "100%",     badge: "100",  badgeClass: "badge-iv100" },
+  { key: "shadow",   label: "シャドウ", badge: "◈",    badgeClass: "badge-shadow" },
+  { key: "purified", label: "ライト",   badge: "✧",    badgeClass: "badge-purified" },
+  { key: "xxl",      label: "XXL",      badge: "XXL",  badgeClass: "badge-xxl" },
+  { key: "xxs",      label: "XXS",      badge: "XXS",  badgeClass: "badge-xxs" },
+  { key: "lucky",    label: "キラ",     badge: "★",    badgeClass: "badge-lucky" },
+  { key: "mega",     label: "メガ",     badge: "M",    badgeClass: "badge-mega" }
+];
 
-const KANTO_NAMES = [
+const DEX_NAMES = [
+  // カントー (1-151)
   "フシギダネ","フシギソウ","フシギバナ","ヒトカゲ","リザード","リザードン","ゼニガメ","カメール","カメックス",
   "キャタピー","トランセル","バタフリー","ビードル","コクーン","スピアー","ポッポ","ピジョン","ピジョット",
   "コラッタ","ラッタ","オニスズメ","オニドリル","アーボ","アーボック","ピカチュウ","ライチュウ","サンド","サンドパン",
@@ -392,38 +410,129 @@ const KANTO_NAMES = [
   "トサキント","アズマオウ","ヒトデマン","スターミー","バリヤード","ストライク","ルージュラ","エレブー","ブーバー",
   "カイロス","ケンタロス","コイキング","ギャラドス","ラプラス","メタモン","イーブイ","シャワーズ","サンダース","ブースター",
   "ポリゴン","オムナイト","オムスター","カブト","カブトプス","プテラ","カビゴン","フリーザー","サンダー","ファイヤー",
-  "ミニリュウ","ハクリュー","カイリュー","ミュウツー","ミュウ"
+  "ミニリュウ","ハクリュー","カイリュー","ミュウツー","ミュウ",
+  // ジョウト (152-251)
+  "チコリータ","ベイリーフ","メガニウム","ヒノアラシ","マグマラシ","バクフーン","ワニノコ","アリゲイツ","オーダイル",
+  "オタチ","オオタチ","ホーホー","ヨルノズク","レディバ","レディアン","イトマル","アリアドス","クロバット",
+  "チョンチー","ランターン","ピチュー","ピィ","ププリン","トゲピー","トゲチック","ネイティ","ネイティオ",
+  "メリープ","モココ","デンリュウ","キレイハナ","マリル","マリルリ","ウソッキー","ニョロトノ","ハネッコ","ポポッコ","ワタッコ",
+  "エイパム","ヒマナッツ","キマワリ","ヤンヤンマ","ウパー","ヌオー","エーフィ","ブラッキー","ヤミカラス","ヤドキング",
+  "ムウマ","アンノーン","ソーナンス","キリンリキ","クヌギダマ","フォレトス","ノコッチ","グライガー","ハガネール",
+  "ブルー","グランブル","ハリーセン","ハッサム","ツボツボ","ヘラクロス","ニューラ","ヒメグマ","リングマ",
+  "マグマッグ","マグカルゴ","ウリムー","イノムー","サニーゴ","テッポウオ","オクタン","デリバード","マンタイン",
+  "エアームド","デルビル","ヘルガー","キングドラ","ゴマゾウ","ドンファン","ポリゴン2","オドシシ","ドーブル",
+  "バルキー","カポエラー","ムチュール","エレキッド","ブビィ","ミルタンク","ハピナス","ライコウ","エンテイ","スイクン",
+  "ヨーギラス","サナギラス","バンギラス","ルギア","ホウオウ","セレビィ"
 ];
 
-const CATEGORIES = [
-  { key: "normal", label: "通常", badge: "", badgeClass: "" },
-  { key: "shiny",  label: "色違い", badge: "✨", badgeClass: "badge-shiny" },
-  { key: "lucky",  label: "キラ", badge: "✦", badgeClass: "badge-lucky" },
-  { key: "shadow", label: "シャドウ", badge: "炎", badgeClass: "badge-shadow" },
-  { key: "iv100",  label: "IV100", badge: "100", badgeClass: "badge-iv100" },
-  { key: "xxl",    label: "XXL", badge: "XXL", badgeClass: "badge-xxl" },
-  { key: "xxs",    label: "XXS", badge: "XXS", badgeClass: "badge-xxs" }
+// メガシンカがある図鑑No（カントー・ジョウト対象）
+const MEGA_IDS = new Set([3, 6, 9, 15, 18, 65, 80, 94, 115, 127, 130, 142, 150, 181, 208, 212, 214, 229, 248]);
+
+// 交換不可（キラなし）の図鑑No
+const NO_TRADE_IDS = new Set([151, 251]);
+
+// シャドウ実装済み（一部未実装を除外）
+const SHADOW_IDS = new Set([
+  1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,
+  35,36,37,38,41,42,43,44,45,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,
+  72,73,74,75,76,77,78,79,80,81,82,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,
+  104,105,106,107,109,110,111,112,114,115,116,117,120,121,123,124,125,126,127,128,129,130,131,
+  133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,
+  152,153,154,155,156,157,158,159,160,169,172,173,174,175,176,179,180,181,182,183,184,185,186,
+  190,193,194,195,196,197,198,199,200,202,204,205,207,208,209,210,211,212,213,215,216,217,
+  218,219,220,221,225,227,228,229,230,231,232,235,237,238,239,240,242,243,244,245,246,247,248
+]);
+
+// リージョンフォーム定義（フィルタ世代＝そのリージョン地方）
+const REGIONAL_FORMS = [
+  { key: "19-alola",  dexId: 19,  sprite: "19-alola",  no: "019", name: "コラッタ（アローラ）",   gen: "alola",  shadow: true,  mega: false },
+  { key: "20-alola",  dexId: 20,  sprite: "20-alola",  no: "020", name: "ラッタ（アローラ）",     gen: "alola",  shadow: true,  mega: false },
+  { key: "26-alola",  dexId: 26,  sprite: "26-alola",  no: "026", name: "ライチュウ（アローラ）", gen: "alola",  shadow: false, mega: false },
+  { key: "27-alola",  dexId: 27,  sprite: "27-alola",  no: "027", name: "サンド（アローラ）",     gen: "alola",  shadow: true,  mega: false },
+  { key: "28-alola",  dexId: 28,  sprite: "28-alola",  no: "028", name: "サンドパン（アローラ）", gen: "alola",  shadow: true,  mega: false },
+  { key: "37-alola",  dexId: 37,  sprite: "37-alola",  no: "037", name: "ロコン（アローラ）",     gen: "alola",  shadow: true,  mega: false },
+  { key: "38-alola",  dexId: 38,  sprite: "38-alola",  no: "038", name: "キュウコン（アローラ）", gen: "alola",  shadow: true,  mega: false },
+  { key: "50-alola",  dexId: 50,  sprite: "50-alola",  no: "050", name: "ディグダ（アローラ）",   gen: "alola",  shadow: false, mega: false },
+  { key: "51-alola",  dexId: 51,  sprite: "51-alola",  no: "051", name: "ダグトリオ（アローラ）", gen: "alola",  shadow: false, mega: false },
+  { key: "52-alola",  dexId: 52,  sprite: "52-alola",  no: "052", name: "ニャース（アローラ）",   gen: "alola",  shadow: true,  mega: false },
+  { key: "52-galar",  dexId: 52,  sprite: "52-galar",  no: "052", name: "ニャース（ガラル）",     gen: "galar",  shadow: true,  mega: false },
+  { key: "53-alola",  dexId: 53,  sprite: "53-alola",  no: "053", name: "ペルシアン（アローラ）", gen: "alola",  shadow: true,  mega: false },
+  { key: "58-hisui",  dexId: 58,  sprite: "58-hisui",  no: "058", name: "ガーディ（ヒスイ）",     gen: "hisui",  shadow: false, mega: false },
+  { key: "59-hisui",  dexId: 59,  sprite: "59-hisui",  no: "059", name: "ウインディ（ヒスイ）",   gen: "hisui",  shadow: false, mega: false },
+  { key: "74-alola",  dexId: 74,  sprite: "74-alola",  no: "074", name: "イシツブテ（アローラ）", gen: "alola",  shadow: true,  mega: false },
+  { key: "75-alola",  dexId: 75,  sprite: "75-alola",  no: "075", name: "ゴローン（アローラ）",   gen: "alola",  shadow: true,  mega: false },
+  { key: "76-alola",  dexId: 76,  sprite: "76-alola",  no: "076", name: "ゴローニャ（アローラ）", gen: "alola",  shadow: true,  mega: false },
+  { key: "77-galar",  dexId: 77,  sprite: "77-galar",  no: "077", name: "ポニータ（ガラル）",     gen: "galar",  shadow: false, mega: false },
+  { key: "78-galar",  dexId: 78,  sprite: "78-galar",  no: "078", name: "ギャロップ（ガラル）",   gen: "galar",  shadow: false, mega: false },
+  { key: "79-galar",  dexId: 79,  sprite: "79-galar",  no: "079", name: "ヤドン（ガラル）",       gen: "galar",  shadow: false, mega: false },
+  { key: "80-galar",  dexId: 80,  sprite: "80-galar",  no: "080", name: "ヤドラン（ガラル）",     gen: "galar",  shadow: false, mega: true  },
+  { key: "83-galar",  dexId: 83,  sprite: "83-galar",  no: "083", name: "カモネギ（ガラル）",     gen: "galar",  shadow: false, mega: false },
+  { key: "88-alola",  dexId: 88,  sprite: "88-alola",  no: "088", name: "ベトベター（アローラ）", gen: "alola",  shadow: true,  mega: false },
+  { key: "89-alola",  dexId: 89,  sprite: "89-alola",  no: "089", name: "ベトベトン（アローラ）", gen: "alola",  shadow: true,  mega: false },
+  { key: "103-alola", dexId: 103, sprite: "103-alola", no: "103", name: "ナッシー（アローラ）",   gen: "alola",  shadow: true,  mega: false },
+  { key: "105-alola", dexId: 105, sprite: "105-alola", no: "105", name: "ガラガラ（アローラ）",   gen: "alola",  shadow: true,  mega: false },
+  { key: "110-galar", dexId: 110, sprite: "110-galar", no: "110", name: "マタドガス（ガラル）",   gen: "galar",  shadow: true,  mega: false },
+  { key: "122-galar", dexId: 122, sprite: "122-galar", no: "122", name: "バリヤード（ガラル）",   gen: "galar",  shadow: false, mega: false },
+  { key: "144-galar", dexId: 144, sprite: "144-galar", no: "144", name: "フリーザー（ガラル）",   gen: "galar",  shadow: false, mega: false },
+  { key: "145-galar", dexId: 145, sprite: "145-galar", no: "145", name: "サンダー（ガラル）",     gen: "galar",  shadow: false, mega: false },
+  { key: "146-galar", dexId: 146, sprite: "146-galar", no: "146", name: "ファイヤー（ガラル）",   gen: "galar",  shadow: false, mega: false },
+  { key: "194-paldea",dexId: 194, sprite: "194-paldea",no: "194", name: "ウパー（パルデア）",     gen: "paldea", shadow: false, mega: false },
+  { key: "199-galar", dexId: 199, sprite: "199-galar", no: "199", name: "ヤドキング（ガラル）", gen: "galar",  shadow: false, mega: false },
+  { key: "211-hisui", dexId: 211, sprite: "211-hisui", no: "211", name: "ハリーセン（ヒスイ）",   gen: "hisui",  shadow: false, mega: false },
+  { key: "215-hisui", dexId: 215, sprite: "215-hisui", no: "215", name: "ニューラ（ヒスイ）",     gen: "hisui",  shadow: false, mega: false }
 ];
 
-const MASTER = KANTO_NAMES.map((name, idx) => {
+const MASTER = [];
+DEX_NAMES.forEach((name, idx) => {
   const id = idx + 1;
-  return {
-    id,
+  const gen = id <= 151 ? "kanto" : "johto";
+  const hasShadow = SHADOW_IDS.has(id);
+  const canTrade = !NO_TRADE_IDS.has(id);
+
+  MASTER.push({
+    key: String(id),
+    dexId: id,
+    sprite: String(id),
     no: String(id).padStart(3, "0"),
     name,
+    gen,
     available: {
       normal: true,
       shiny: true,
-      lucky: id !== 151, // ミュウは交換不可のためキラなし
-      shadow: SHADOW_IMPLEMENTED.has(id),
       iv100: true,
+      shadow: hasShadow,
+      purified: hasShadow,
       xxl: true,
-      xxs: true
+      xxs: true,
+      lucky: canTrade,
+      mega: MEGA_IDS.has(id)
     }
-  };
+  });
+
+  REGIONAL_FORMS.filter(r => r.dexId === id).forEach(r => {
+    MASTER.push({
+      key: r.key,
+      dexId: r.dexId,
+      sprite: r.sprite,
+      no: r.no,
+      name: r.name,
+      gen: r.gen,
+      available: {
+        normal: true,
+        shiny: true,
+        iv100: true,
+        shadow: r.shadow,
+        purified: r.shadow,
+        xxl: true,
+        xxs: true,
+        lucky: true,
+        mega: r.mega
+      }
+    });
+  });
 });
 
-const STORAGE_KEY = "pogo_kanto_dex_v1";
+const STORAGE_KEY = "pogo_dex_kj_reg_v1";
 let ownedData = loadData();
 let isEditMode = false;
 
@@ -440,25 +549,22 @@ function saveData() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(ownedData));
 }
 
-function isOwned(id, catKey) {
-  return Boolean(ownedData[id] && ownedData[id][catKey]);
+function isOwned(key, catKey) {
+  return Boolean(ownedData[key] && ownedData[key][catKey]);
 }
 
-function toggleOwned(id, catKey) {
-  if (!ownedData[id]) ownedData[id] = {};
-  ownedData[id][catKey] = !ownedData[id][catKey];
+function toggleOwned(key, catKey) {
+  if (!ownedData[key]) ownedData[key] = {};
+  ownedData[key][catKey] = !ownedData[key][catKey];
   saveData();
 }
 
-// スプライト画像URL（PokeAPI公式スプライト）
-function getSpriteUrl(id, isShiny) {
-  if (isShiny) {
-    return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/shiny/${id}.png`;
-  }
-  return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${id}.png`;
+function getSpriteUrl(spriteKey, isShiny) {
+  const base = "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon";
+  if (isShiny) return `${base}/shiny/${spriteKey}.png`;
+  return `${base}/${spriteKey}.png`;
 }
 
-// サマリー更新
 function renderSummary() {
   const container = document.getElementById("summaryStats");
   container.innerHTML = CATEGORIES.map(cat => {
@@ -467,7 +573,7 @@ function renderSummary() {
     for (const p of MASTER) {
       if (p.available[cat.key]) {
         denom++;
-        if (isOwned(p.id, cat.key)) numer++;
+        if (isOwned(p.key, cat.key)) numer++;
       }
     }
     const pct = denom > 0 ? ((numer / denom) * 100).toFixed(1) : "0.0";
@@ -480,38 +586,36 @@ function renderSummary() {
   }).join("");
 }
 
-// リスト描画
 function renderList() {
   const query = document.getElementById("searchInput").value.trim().toLowerCase();
+  const genFilter = document.getElementById("genFilter").value;
   const catFilter = document.getElementById("catFilter").value;
   const statusFilter = document.getElementById("statusFilter").value;
   const container = document.getElementById("listContainer");
 
   const filtered = MASTER.filter(p => {
+    if (genFilter !== "all" && p.gen !== genFilter) return false;
+
     if (query) {
       const hitName = p.name.toLowerCase().includes(query);
-      const hitNo = p.no.includes(query) || String(p.id) === query;
+      const hitNo = p.no.includes(query) || String(p.dexId) === query;
       if (!hitName && !hitNo) return false;
     }
+
+    if (catFilter !== "all" && !p.available[catFilter]) return false;
 
     if (statusFilter !== "all") {
       const targetCats = catFilter === "all"
         ? CATEGORIES.map(c => c.key)
         : [catFilter];
-
       const validCats = targetCats.filter(k => p.available[k]);
       if (validCats.length === 0) return false;
 
-      if (statusFilter === "missing") {
-        return validCats.some(k => !isOwned(p.id, k));
-      }
-      if (statusFilter === "owned") {
-        return validCats.some(k => isOwned(p.id, k));
-      }
-      if (statusFilter === "complete") {
-        return validCats.every(k => isOwned(p.id, k));
-      }
+      if (statusFilter === "missing") return validCats.some(k => !isOwned(p.key, k));
+      if (statusFilter === "owned") return validCats.some(k => isOwned(p.key, k));
+      if (statusFilter === "complete") return validCats.every(k => isOwned(p.key, k));
     }
+
     return true;
   });
 
@@ -525,18 +629,18 @@ function renderList() {
       if (!p.available[cat.key]) {
         return `<div class="status-cell"></div>`;
       }
-      const owned = isOwned(p.id, cat.key);
+      const owned = isOwned(p.key, cat.key);
       const stateClass = owned ? "owned" : "unowned";
-      const spriteUrl = getSpriteUrl(p.id, cat.key === "shiny");
+      const spriteUrl = getSpriteUrl(p.sprite, cat.key === "shiny");
       const badgeHtml = cat.badge
         ? `<span class="mini-badge ${cat.badgeClass}">${cat.badge}</span>`
         : "";
 
       return `
         <div class="status-cell available ${stateClass} cat-${cat.key}"
-             data-id="${p.id}" data-cat="${cat.key}">
+             data-key="${p.key}" data-cat="${cat.key}">
           <div class="sprite-wrap">
-            <img src="${spriteUrl}" alt="${p.name}" loading="lazy">
+            <img src="${spriteUrl}" alt="${p.name}" loading="lazy" onerror="this.style.display='none'">
             ${badgeHtml}
           </div>
         </div>
@@ -555,23 +659,21 @@ function renderList() {
   }).join("");
 }
 
-// セルタップ（イベント委譲）
 document.getElementById("listContainer").addEventListener("click", (e) => {
   if (!isEditMode) return;
   const cell = e.target.closest(".status-cell.available");
   if (!cell) return;
 
-  const id = Number(cell.dataset.id);
+  const key = cell.dataset.key;
   const cat = cell.dataset.cat;
-  toggleOwned(id, cat);
+  toggleOwned(key, cat);
 
-  const owned = isOwned(id, cat);
+  const owned = isOwned(key, cat);
   cell.classList.toggle("owned", owned);
   cell.classList.toggle("unowned", !owned);
   renderSummary();
 });
 
-// 編集モード切替
 const editModeBtn = document.getElementById("editModeBtn");
 editModeBtn.addEventListener("click", () => {
   isEditMode = !isEditMode;
@@ -580,7 +682,6 @@ editModeBtn.addEventListener("click", () => {
   document.body.classList.toggle("edit-mode", isEditMode);
 });
 
-// フィルタパネル開閉
 const filterToggleBtn = document.getElementById("filterToggleBtn");
 const filterPanel = document.getElementById("filterPanel");
 filterToggleBtn.addEventListener("click", () => {
@@ -589,29 +690,30 @@ filterToggleBtn.addEventListener("click", () => {
 });
 
 function updateFilterBtnState() {
-  const isFiltered = document.getElementById("catFilter").value !== "all" ||
-                     document.getElementById("statusFilter").value !== "all";
-  filterToggleBtn.classList.toggle("active-filter", isFiltered);
+  const active =
+    document.getElementById("genFilter").value !== "all" ||
+    document.getElementById("catFilter").value !== "all" ||
+    document.getElementById("statusFilter").value !== "all";
+  filterToggleBtn.classList.toggle("active-filter", active);
 }
 
-document.getElementById("searchInput").addEventListener("input", renderList);
-document.getElementById("catFilter").addEventListener("change", () => {
-  updateFilterBtnState();
-  renderList();
+["searchInput", "genFilter", "catFilter", "statusFilter"].forEach(id => {
+  const el = document.getElementById(id);
+  el.addEventListener(id === "searchInput" ? "input" : "change", () => {
+    updateFilterBtnState();
+    renderList();
+  });
 });
-document.getElementById("statusFilter").addEventListener("change", () => {
-  updateFilterBtnState();
-  renderList();
-});
+
 document.getElementById("resetFilterBtn").addEventListener("click", () => {
   document.getElementById("searchInput").value = "";
+  document.getElementById("genFilter").value = "all";
   document.getElementById("catFilter").value = "all";
   document.getElementById("statusFilter").value = "all";
   updateFilterBtnState();
   renderList();
 });
 
-// データモーダル（JSONエクスポート・インポート）
 const dataModal = document.getElementById("dataModal");
 document.getElementById("menuBtn").addEventListener("click", () => dataModal.classList.add("open"));
 document.getElementById("closeModalBtn").addEventListener("click", () => dataModal.classList.remove("open"));
@@ -621,24 +723,21 @@ dataModal.addEventListener("click", (e) => {
 
 document.getElementById("exportBtn").addEventListener("click", () => {
   const payload = {
-    version: 1,
+    version: 2,
     exportedAt: new Date().toISOString(),
     data: ownedData
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
-  const dateStr = new Date().toISOString().slice(0, 10);
   a.href = url;
-  a.download = `pogo-kanto-${dateStr}.json`;
+  a.download = `pogo-dex-${new Date().toISOString().slice(0, 10)}.json`;
   a.click();
   URL.revokeObjectURL(url);
 });
 
 const importFileInput = document.getElementById("importFileInput");
-document.getElementById("importTriggerBtn").addEventListener("click", () => {
-  importFileInput.click();
-});
+document.getElementById("importTriggerBtn").addEventListener("click", () => importFileInput.click());
 importFileInput.addEventListener("change", (e) => {
   const file = e.target.files[0];
   if (!file) return;
@@ -646,8 +745,7 @@ importFileInput.addEventListener("change", (e) => {
   reader.onload = (ev) => {
     try {
       const parsed = JSON.parse(ev.target.result);
-      const nextData = parsed.data && typeof parsed.data === "object" ? parsed.data : parsed;
-      ownedData = nextData;
+      ownedData = parsed.data && typeof parsed.data === "object" ? parsed.data : parsed;
       saveData();
       renderSummary();
       renderList();
@@ -660,7 +758,6 @@ importFileInput.addEventListener("change", (e) => {
   reader.readAsText(file);
 });
 
-// 初期描画
 renderSummary();
 renderList();
 </script>
