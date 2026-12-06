@@ -83,7 +83,8 @@
     color: #93c5fd;
   }
 
-  .filter-panel {
+  .filter-panel,
+  .bulk-cat-panel {
     display: none;
     padding: 8px;
     gap: 6px;
@@ -91,7 +92,8 @@
     background: #0f131b;
     border-bottom: 1px solid var(--border-soft);
   }
-  .filter-panel.open { display: flex; }
+  .filter-panel.open,
+  .bulk-cat-panel.open { display: flex; }
   .filter-select {
     height: 30px;
     padding: 0 8px;
@@ -100,6 +102,37 @@
     background: var(--card-2);
     color: var(--text);
     font-size: 12px;
+  }
+
+  .bulk-cat-item {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 6px;
+  }
+  .bulk-cat-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text);
+    margin-right: 2px;
+  }
+  .bulk-mini-btn {
+    height: 24px;
+    padding: 0 6px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--card-2);
+    color: var(--text);
+    font-size: 10.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .bulk-mini-btn.on {
+    border-color: var(--accent);
+    color: #93c5fd;
   }
 
   .summary-grid {
@@ -296,6 +329,7 @@
   <div class="toolbar">
     <input type="text" id="searchInput" class="search-input" placeholder="名前・No検索">
     <button type="button" id="filterToggleBtn" class="btn">フィルタ</button>
+    <button type="button" id="bulkCatToggleBtn" class="btn">項目一括</button>
     <button type="button" id="editModeBtn" class="btn">編集</button>
     <button type="button" id="fillAllBtn" class="btn">全所有</button>
     <button type="button" id="menuBtn" class="btn">データ</button>
@@ -336,6 +370,8 @@
     </select>
     <button type="button" id="resetFilterBtn" class="btn">解除</button>
   </div>
+
+  <div id="bulkCatPanel" class="bulk-cat-panel"></div>
 
   <div class="summary-grid">
     <div class="summary-header">通常</div>
@@ -834,7 +870,7 @@ RELEASED_POKEMON.forEach(([id, displayName, gen, customSpriteId]) => {
   });
 });
 
-const STORAGE_KEY = "pogo_comp_checker_v8";
+const STORAGE_KEY = "pogo_comp_checker_v9";
 let ownedData = loadData();
 let isEditMode = false;
 let currentFiltered = [];
@@ -988,6 +1024,49 @@ function renderList() {
   }
 }
 
+function initBulkCatPanel() {
+  const panel = document.getElementById("bulkCatPanel");
+  panel.innerHTML = CATEGORIES.map(cat => `
+    <div class="bulk-cat-item">
+      <span class="bulk-cat-label">${cat.label}</span>
+      <button type="button" class="bulk-mini-btn on" data-cat="${cat.key}" data-val="1">全所有</button>
+      <button type="button" class="bulk-mini-btn" data-cat="${cat.key}" data-val="0">未所持</button>
+    </div>
+  `).join("");
+
+  panel.addEventListener("click", (e) => {
+    const btn = e.target.closest(".bulk-mini-btn");
+    if (!btn) return;
+    const catKey = btn.dataset.cat;
+    const catObj = CATEGORIES.find(c => c.key === catKey);
+    const setVal = btn.dataset.val === "1";
+    const targets = currentFiltered.length > 0 ? currentFiltered : MASTER;
+    const labelText = setVal ? "全所有" : "未所持";
+
+    if (!confirm(`表示中の${targets.length}件の「${catObj.label}」をすべて「${labelText}」にしますか？`)) {
+      return;
+    }
+
+    for (const p of targets) {
+      if (!p.available[catKey]) continue;
+      if (!ownedData[p.key] || typeof ownedData[p.key] !== "object") {
+        ownedData[p.key] = {};
+      }
+      ownedData[p.key][catKey] = setVal;
+    }
+    saveData();
+    renderSummary();
+    renderList();
+  });
+}
+
+const bulkCatToggleBtn = document.getElementById("bulkCatToggleBtn");
+const bulkCatPanel = document.getElementById("bulkCatPanel");
+bulkCatToggleBtn.addEventListener("click", () => {
+  bulkCatPanel.classList.toggle("open");
+  bulkCatToggleBtn.classList.toggle("active-filter", bulkCatPanel.classList.contains("open"));
+});
+
 document.getElementById("fillAllBtn").addEventListener("click", () => {
   const targets = currentFiltered.length > 0 ? currentFiltered : MASTER;
   if (!confirm(`表示中の${targets.length}件の利用可能な項目をすべて「所有済み」にしますか？`)) {
@@ -1073,7 +1152,7 @@ dataModal.addEventListener("click", (e) => {
 
 document.getElementById("exportBtn").addEventListener("click", () => {
   const payload = {
-    version: 14,
+    version: 15,
     exportedAt: new Date().toISOString(),
     data: ownedData
   };
@@ -1108,6 +1187,7 @@ importFileInput.addEventListener("change", (e) => {
   reader.readAsText(file);
 });
 
+initBulkCatPanel();
 renderSummary();
 renderList();
 </script>
