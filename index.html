@@ -297,7 +297,6 @@
     <input type="text" id="searchInput" class="search-input" placeholder="名前・No検索">
     <button type="button" id="filterToggleBtn" class="btn">フィルタ</button>
     <button type="button" id="editModeBtn" class="btn">編集</button>
-    <button type="button" id="fillAllBtn" class="btn">全所有</button>
     <button type="button" id="menuBtn" class="btn">データ</button>
   </div>
 
@@ -596,6 +595,8 @@ const NO_SHINY_IDS = new Set([
 
 // シャドウ・ライトを削除するID（進化系統含む）
 const SHADOW_REMOVE_IDS = new Set([
+  26, // ライチュウ
+  35, 36, // ピッピ系統
   172, // ピチュー
   173, // ピィ
   39, 40, 174, // ププリン〜プクリン
@@ -657,6 +658,7 @@ const SHADOW_REMOVE_IDS = new Set([
   412, 413, 414, 422, 423, // ミノムッチ〜トリトドン
   636, 637, // メラルバ〜ウルガモス
   570, 571, // ゾロア〜ゾロアーク
+  551, 552, 553, // メグロコ系統
   619, 620, // コジョフー〜コジョンド
   624, 625, 983, // コマタナ〜ドドゲザン
   631, // クイタラン
@@ -762,8 +764,8 @@ const EXTRA_FORMS = [
   { key: "211-hisui",  dexId: 211, spriteId: 10234, shinyOk: true,  no: "211", name: "ハリーセン（ヒスイ）",     gen: "hisui",  shadow: false, lucky: true },
   { key: "215-hisui",  dexId: 215, spriteId: 10235, shinyOk: true,  no: "215", name: "ニューラ（ヒスイ）",       gen: "hisui",  shadow: false, lucky: true },
   { key: "222-galar",  dexId: 222, spriteId: 10173, shinyOk: true,  no: "222", name: "サニーゴ（ガラル）",       gen: "galar",  shadow: false, lucky: true },
-  { key: "263-galar",  dexId: 263, spriteId: 10174, shinyOk: true,  no: "263", name: "ジグザグマ（ガラル）",     gen: "galar",  shadow: true,  lucky: true },
-  { key: "264-galar",  dexId: 264, spriteId: 10175, shinyOk: true,  no: "264", name: "マッスグマ（ガラル）",     gen: "galar",  shadow: true,  lucky: true },
+  { key: "263-galar",  dexId: 263, spriteId: 10174, shinyOk: true,  no: "263", name: "ジグザグマ（ガラル）",     gen: "galar",  shadow: true,  forceShadow: true, lucky: true },
+  { key: "264-galar",  dexId: 264, spriteId: 10175, shinyOk: true,  no: "264", name: "マッスグマ（ガラル）",     gen: "galar",  shadow: true,  forceShadow: true, lucky: true },
   { key: "351-sunny",  dexId: 351, spriteId: 10013, shinyOk: true,  no: "351", name: "ポワルン（たいよう）",     gen: "hoenn",  shadow: false, lucky: true },
   { key: "351-rainy",  dexId: 351, spriteId: 10014, shinyOk: true,  no: "351", name: "ポワルン（あまみず）",     gen: "hoenn",  shadow: false, lucky: true },
   { key: "351-snowy",  dexId: 351, spriteId: 10015, shinyOk: true,  no: "351", name: "ポワルン（ゆきぐも）",     gen: "hoenn",  shadow: false, lucky: true },
@@ -786,6 +788,7 @@ const EXTRA_FORMS = [
   { key: "484-origin", dexId: 484, spriteId: 10246, shinyOk: true,  no: "484", name: "パルキア（オリジン）",     gen: "sinnoh", shadow: false, lucky: true },
   { key: "487-origin", dexId: 487, spriteId: 10007, shinyOk: true,  no: "487", name: "ギラティナ（オリジン）",   gen: "sinnoh", shadow: false, lucky: true },
   { key: "492-sky",    dexId: 492, spriteId: 10006, shinyOk: true,  no: "492", name: "シェイミ（スカイ）",       gen: "sinnoh", shadow: false, lucky: false },
+  { key: "503-hisui",  dexId: 503, spriteId: 10236, shinyOk: true,  no: "503", name: "ダイケンキ（ヒスイ）",     gen: "hisui",  shadow: false, lucky: true },
   { key: "549-hisui",  dexId: 549, spriteId: 10237, shinyOk: true,  no: "549", name: "ドレディア（ヒスイ）",     gen: "hisui",  shadow: false, lucky: true },
   { key: "550-blue",   dexId: 550, spriteId: 10016, shinyOk: true,  no: "550", name: "バスラオ（あおすじ）",     gen: "unova",  shadow: false, lucky: true },
   { key: "550-white",  dexId: 550, spriteId: 10247, shinyOk: true,  no: "550", name: "バスラオ（しろすじ）",     gen: "hisui",  shadow: false, lucky: true },
@@ -891,7 +894,7 @@ RELEASED_POKEMON.forEach(([id, displayName, gen, customSpriteId]) => {
   });
 
   EXTRA_FORMS.filter(f => f.dexId === id).forEach(f => {
-    const formShadow = f.shadow && SHADOW_IDS.has(id);
+    const formShadow = f.forceShadow ? true : (f.shadow && SHADOW_IDS.has(id));
     const formLucky = f.lucky && !NO_LUCKY_IDS.has(id);
     const formShiny = (f.shinyOk !== false) && !NO_SHINY_IDS.has(id);
     MASTER.push({
@@ -1096,27 +1099,6 @@ function renderList() {
   }
 }
 
-document.getElementById("fillAllBtn").addEventListener("click", () => {
-  const targets = currentFiltered.length > 0 ? currentFiltered : MASTER;
-  if (!confirm(`表示中の${targets.length}件の利用可能な項目をすべて「所有済み」にしますか？`)) {
-    return;
-  }
-  const catFilter = document.getElementById("catFilter").value;
-  for (const p of targets) {
-    if (!ownedData[p.key] || typeof ownedData[p.key] !== "object") {
-      ownedData[p.key] = {};
-    }
-    for (const cat of CATEGORIES) {
-      if (!p.available[cat.key]) continue;
-      if (catFilter !== "all" && cat.key !== catFilter) continue;
-      ownedData[p.key][cat.key] = true;
-    }
-  }
-  saveData();
-  renderSummary();
-  renderList();
-});
-
 document.getElementById("listContainer").addEventListener("click", (e) => {
   if (!isEditMode) return;
   const cell = e.target.closest(".status-cell.available");
@@ -1181,7 +1163,7 @@ dataModal.addEventListener("click", (e) => {
 
 document.getElementById("exportBtn").addEventListener("click", () => {
   const payload = {
-    version: 24,
+    version: 25,
     exportedAt: new Date().toISOString(),
     data: ownedData
   };
